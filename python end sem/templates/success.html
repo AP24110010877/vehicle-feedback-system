@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card text-center fade-in mx-auto" style="max-width: 500px; margin-top: 50px; border-top: 5px solid var(--success); padding: 50px 30px;">
+    <div style="background-color: #D1FAE5; width: 80px; height: 80px; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 20px;">
+        <i class="fa-solid fa-check" style="color: var(--success); font-size: 3rem;"></i>
+    </div>
+    
+    <h1 style="color: var(--primary); margin-bottom: 10px;">Feedback Submitted Successfully</h1>
+    <p class="text-muted" style="font-size: 1.1rem; margin-bottom: 30px;">Your report has been securely registered in the central system.</p>
+    
+    <strong style="color: var(--accent); font-size: 1.2rem; display: block; margin-bottom: 30px;">Thank you for helping others and improving transit accountability.</strong>
+    
+    <a href="{{ url_for('index') }}" class="btn-primary w-100" style="padding: 15px; font-size: 1.1rem;"><i class="fa-solid fa-house"></i> Return to Main Portal</a>
+</div>
+{% endblock %}

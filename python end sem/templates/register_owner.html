@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-container card fade-in shadow-lg" style="margin-top: 50px; border-top: 5px solid var(--warning);">
+    <div class="form-header text-center mb-4 border-bottom pb-4">
+        <h2><i class="fa-solid fa-file-contract text-warning"></i> Fleet Registration</h2>
+        <p class="text-muted mt-2">Create an official profile to manage operations.</p>
+    </div>
+
+    <form action="{{ url_for('register_owner') }}" method="POST">
+        
+        <div class="form-group">
+            <label for="email">Official Communication Email</label>
+            <div class="input-group">
+                <i class="fa-solid fa-envelope input-icon text-muted"></i>
+                <input type="email" id="email" name="email" required placeholder="contact@domain.com" class="form-control" autofocus>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="contact">Corporate Contact Number</label>
+            <div class="input-group">
+                <i class="fa-solid fa-phone input-icon text-muted"></i>
+                <input type="text" id="contact" name="contact" required placeholder="10-digit mobile or desk number" class="form-control" pattern="\d{10,12}">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Create Security Passphrase</label>
+            <div class="input-group">
+                <i class="fa-solid fa-key input-icon text-muted"></i>
+                <input type="password" id="password" name="password" required placeholder="Enter secure passphrase" class="form-control">
+            </div>
+        </div>
+        
+        <button type="submit" class="btn-primary w-100 mt-4" style="background-color: var(--warning); border-color: transparent; padding: 14px; font-size: 1.05rem;">
+            Authorize New Profile <i class="fa-solid fa-user-plus ml-2"></i>
+        </button>
+        
+        <div class="mt-4 text-center">
+            <p class="text-muted" style="font-size: 0.9rem;">Already hold a registered profile? <a href="{{ url_for('login_owner') }}" style="color: var(--accent); font-weight: 600;">Authenticate Here</a></p>
+        </div>
+    </form>
+</div>
+{% endblock %}

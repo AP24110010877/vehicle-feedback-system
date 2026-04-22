@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header mb-4 fade-in">
+    <div class="d-flex space-between align-center border-bottom pb-3">
+        <h2><i class="fa-solid fa-briefcase text-primary" style="font-size: 1.8rem; margin-right: 10px;"></i> Commercial Fleet Dashboard</h2>
+        <div class="stats p-2" style="background-color: #F8FAFC; border: 1px solid var(--border-color); border-radius: 6px;">
+            <span class="text-muted text-uppercase" style="font-size: 0.8rem; letter-spacing: 0.05em;"><i class="fa-solid fa-layer-group"></i> Active Fleet Total:</span>
+            <strong class="text-primary ml-2">{{ vehicles|length }}</strong>
+        </div>
+    </div>
+    <p class="text-muted mt-3">Monitor operational status and respond to formal civilian complaints directly.</p>
+</div>
+
+<div class="card mb-4 fade-in shadow-sm p-4" style="border-left: 4px solid var(--success);">
+    <h3 class="mb-3" style="font-size: 1.2rem; color: var(--text-main);"><i class="fa-solid fa-plus-circle text-success"></i> Register New Asset to Fleet</h3>
+    <form action="{{ url_for('owner_dashboard') }}" method="POST" class="d-flex" style="gap: 15px; align-items: flex-end; flex-wrap: wrap;">
+        <div class="form-group flex-fill mb-0">
+            <label class="text-uppercase text-muted" style="font-size: 0.8rem; font-weight: 700;">Registration Number</label>
+            <input type="text" name="vehicle_number" class="form-control" required placeholder="e.g. MH01AB1234">
+        </div>
+        <div class="form-group flex-fill mb-0">
+            <label class="text-uppercase text-muted" style="font-size: 0.8rem; font-weight: 700;">Asset Type</label>
+            <select name="type" class="form-control" required>
+                <option value="Bus">Bus</option>
+                <option value="Truck">Truck</option>
+                <option value="Car">Car</option>
+                <option value="Van">Van</option>
+            </select>
+        </div>
+        <div class="form-group flex-fill mb-0">
+            <label class="text-uppercase text-muted" style="font-size: 0.8rem; font-weight: 700;">Category</label>
+            <select name="category" class="form-control" required>
+                <option value="Commercial">Commercial</option>
+                <option value="Private">Private</option>
+                <option value="Government">Government</option>
+            </select>
+        </div>
+        <button type="submit" class="btn-primary mt-2" style="padding: 10px 20px; font-weight: 600;"><i class="fa-solid fa-save me-1"></i> Register Asset</button>
+    </form>
+</div>
+
+<div class="dashboard-grid">
+    {% for vehicle in vehicles %}
+    <div class="vehicle-card card fade-in mb-4" style="border-top: 4px solid var(--accent);">
+        <div class="vehicle-header mb-4 border-bottom pb-3 d-flex space-between align-center">
+            <h3><i class="fa-solid fa-truck-fast text-muted me-2"></i> {{ vehicle.registration_number }} <span class="badge {{ vehicle.category.lower() }}">{{ vehicle.type }}</span></h3>
+            <div class="d-flex align-center" style="gap: 15px;">
+                <span class="badge" style="background-color: #F1F5F9; color: var(--text-main); border: 1px solid var(--border-color);">{{ vehicle.feedbacks|length }} Recorded Infractions</span>
+                
+                <details style="position: relative;">
+                    <summary class="btn-outline-dark btn-sm" style="list-style: none; cursor: pointer; padding: 6px 12px; font-size: 0.85rem;"><i class="fa-solid fa-pen"></i> Update Info</summary>
+                    <div class="card p-3 shadow" style="position: absolute; right: 0; top: 100%; z-index: 100; min-width: 250px; margin-top: 8px;">
+                        <h4 class="mb-3 text-primary" style="font-size: 1rem;"><i class="fa-solid fa-pen-to-square me-1"></i> Edit Asset</h4>
+                        <form action="{{ url_for('owner_edit_vehicle', vehicle_id=vehicle.id) }}" method="POST">
+                            <div class="form-group mb-2">
+                                <label style="font-size: 0.8rem; font-weight: 600;">Reg No.</label>
+                                <input type="text" name="vehicle_number" class="form-control form-control-sm" value="{{ vehicle.registration_number }}" required>
+                            </div>
+                            <div class="form-group mb-2">
+                                <label style="font-size: 0.8rem; font-weight: 600;">Type</label>
+                                <select name="type" class="form-control form-control-sm" required>
+                                    <option value="Bus" {% if vehicle.type == 'Bus' %}selected{% endif %}>Bus</option>
+                                    <option value="Truck" {% if vehicle.type == 'Truck' %}selected{% endif %}>Truck</option>
+                                    <option value="Car" {% if vehicle.type == 'Car' %}selected{% endif %}>Car</option>
+                                    <option value="Van" {% if vehicle.type == 'Van' %}selected{% endif %}>Van</option>
+                                </select>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label style="font-size: 0.8rem; font-weight: 600;">Category</label>
+                                <select name="category" class="form-control form-control-sm" required>
+                                    <option value="Commercial" {% if vehicle.category == 'Commercial' %}selected{% endif %}>Commercial</option>
+                                    <option value="Private" {% if vehicle.category == 'Private' %}selected{% endif %}>Private</option>
+                                    <option value="Government" {% if vehicle.category == 'Government' %}selected{% endif %}>Government</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn-primary w-100" style="padding: 8px;"><i class="fa-solid fa-check me-1"></i> Save Changes</button>
+                        </form>
+                    </div>
+                </details>
+            </div>
+        </div>
+        
+        <div class="feedback-container">
+            {% if vehicle.feedbacks %}
+                {% for fb in vehicle.feedbacks|sort(attribute='date', reverse=True) %}
+                <div class="feedback-item mb-4 p-3" style="background-color: #F8FAFC; border: 1px solid var(--border-color); border-radius: 6px; box-shadow: var(--shadow-sm);">
+                    <div class="fb-meta d-flex space-between border-bottom pb-2 mb-3">
+                        <div class="rating">
+                            <span class="text-muted me-2" style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">Severity Index:</span>
+                            {% for i in range(fb.rating) %}<i class="fa-solid fa-star text-warning"></i>{% endfor %}
+                            {% for i in range(5 - fb.rating) %}<i class="fa-regular fa-star" style="color: #CBD5E1;"></i>{% endfor %}
+                        </div>
+                        <span class="date" style="font-weight: 600; color: var(--text-muted);"><i class="fa-regular fa-calendar-days text-primary"></i> {{ fb.date.strftime('%Y-%m-%d  %H:%M') }}</span>
+                    </div>
+                    
+                    <div class="issue-wrap mt-2 mb-3">
+                        <strong style="color: var(--danger); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em;"><i class="fa-solid fa-triangle-exclamation"></i> Formal Statement:</strong>
+                        <p class="issue-text" style="font-style: italic; background-color: #FFF; padding: 15px; border-left: 3px solid var(--danger); margin-top: 10px; border-radius: 4px;">"{{ fb.issue_description }}"</p>
+                        <small class="text-muted mt-2 d-inline-block"><i class="fa-solid fa-location-dot"></i> Origin: {{ fb.location }}</small>
+                    </div>
+
+                    {% if fb.image_path %}
+                    <div class="evidence mt-3 mb-3 p-3 bg-white" style="border: 1px dashed var(--border-color); text-align: center;">
+                        <span class="text-muted d-block mb-2 text-uppercase" style="font-size: 0.8rem; font-weight: 700;">Evidentiary Media Attached</span>
+                        <a href="{{ url_for('static', filename=fb.image_path) }}" target="_blank" class="btn-outline-dark btn-sm">
+                            <i class="fa-regular fa-image text-accent"></i> Download / View Evidence
+                        </a>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="response-section mt-4 border-top pt-3">
+                        {% if not fb.responses %}
+                        <form action="{{ url_for('owner_respond', feedback_id=fb.id) }}" method="POST" class="response-form d-flex" style="flex-direction: column; gap: 10px;">
+                            <label class="text-uppercase text-muted" style="font-size: 0.8rem; font-weight: 700;">Required Resolution State</label>
+                            <textarea name="message" rows="3" placeholder="Draft your official corporate statement..." class="form-control" required></textarea>
+                            <button type="submit" class="btn-primary w-100" style="padding: 12px; font-size: 1rem;"><i class="fa-solid fa-file-signature"></i> Lodge Official Reply</button>
+                        </form>
+                        {% else %}
+                        <div class="response-sent p-3" style="background-color: #F0FDF4; border: 1px solid #BBF7D0; border-left: 4px solid var(--success); border-radius: 4px;">
+                            <strong style="color: #065F46; font-size: 0.9rem; text-transform: uppercase;"><i class="fa-solid fa-clipboard-check"></i> Recorded Corporate Response:</strong>
+                            <p class="mt-2" style="color: #064E3B; font-weight: 500;">{{ fb.responses[0].message }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-data text-center p-5" style="background-color: #F8FAFC; border: 1px dashed var(--border-color); border-radius: 6px;">
+                    <i class="fa-regular fa-thumbs-up text-success fa-3x mb-3"></i>
+                    <p style="font-weight: 500; font-size: 1.1rem; color: var(--text-main);">Operations Nominal</p>
+                    <p class="text-muted">Zero pending reports or complaints for this asset.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-warning shadow-sm" style="border-radius: 8px;">
+        <i class="fa-solid fa-triangle-exclamation fa-2x"></i>
+        <div class="ml-3">
+            <strong>System Notice:</strong><br>
+            Your organizational profile shows zero registered assets within the database. Contact the administrator to assign tracking numbers.
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

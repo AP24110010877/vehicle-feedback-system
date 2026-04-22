@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero fade-in pb-4" style="background: linear-gradient(135deg, var(--primary) 0%, #1a2a47 100%); color: white; border-radius: 12px; padding: 80px 40px; text-align: center; box-shadow: var(--shadow-md);">
+    <div class="hero-content">
+        <h1 style="color: white; font-size: 3.5rem; font-weight: 800; margin-bottom: 24px; letter-spacing: -1px;">
+            <i class="fa-solid fa-car-side" style="color: var(--accent);"></i> Vehicle Feedback System
+        </h1>
+        <p class="subtitle" style="color: #94A3B8; font-size: 1.3rem; max-width: 800px; margin: 0 auto; line-height: 1.6;">
+            A transparent, civilian-powered network to report transit issues, hold drivers accountable, and secure public safety. Start your report or analyze the network below.
+        </p>
+    </div>
+</div>
+
+<div class="container mt-5 mb-5 px-0">
+    <h2 class="text-center mb-5 text-primary" style="font-size: 2rem; font-weight: 700;">Select Your Authorized Terminal</h2>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px;">
+        
+        <!-- User Portal (Submit) -->
+        <a href="{{ url_for('submit') }}" class="card text-center shadow-lg fade-in portal-card hover" style="display: flex; flex-direction: column; text-decoration: none; padding: 50px 30px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border-top: 6px solid var(--accent); border-radius: 12px; background: white;">
+            <div style="flex-grow: 1;">
+                <i class="fa-solid fa-clipboard-user fa-5x text-accent mb-4 d-block" style="opacity: 0.9;"></i>
+                <h3 class="text-primary mt-3" style="font-size: 1.8rem;">Civilian User</h3>
+                <p class="text-muted mt-3" style="font-size: 1.05rem; line-height: 1.6;">File an official report or complaint against a government or private vehicle. Protect the community instantly.</p>
+            </div>
+            <span class="btn-primary mt-4 d-inline-block w-100" style="padding: 16px; font-size: 1.1rem; border-radius: 8px; font-weight: 600;">Submit Feedback <i class="fa-solid fa-arrow-right ml-2"></i></span>
+        </a>
+
+        <!-- Owner Portal -->
+        <a href="{{ url_for('login_owner') }}" class="card text-center shadow-lg fade-in portal-card hover" style="display: flex; flex-direction: column; text-decoration: none; padding: 50px 30px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border-top: 6px solid var(--warning); border-radius: 12px; background: white;">
+            <div style="flex-grow: 1;">
+                <i class="fa-solid fa-truck-fast fa-5x text-warning mb-4 d-block" style="opacity: 0.9;"></i>
+                <h3 class="text-primary mt-3" style="font-size: 1.8rem;">Fleet Contractor</h3>
+                <p class="text-muted mt-3" style="font-size: 1.05rem; line-height: 1.6;">Register your operational fleet, monitor active complaints filed against your drivers, and issue corporate resolutions.</p>
+            </div>
+            <span class="btn-secondary w-100 mt-4 d-inline-block" style="background-color: var(--warning); color: white; border-color: var(--warning); padding: 16px; font-size: 1.1rem; border-radius: 8px; font-weight: 600;">Contractor Access <i class="fa-solid fa-arrow-right ml-2"></i></span>
+        </a>
+
+        <!-- Admin Portal -->
+        <a href="{{ url_for('login_admin') }}" class="card text-center shadow-lg fade-in portal-card hover" style="display: flex; flex-direction: column; text-decoration: none; padding: 50px 30px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border-top: 6px solid var(--danger); border-radius: 12px; background: white;">
+            <div style="flex-grow: 1;">
+                <i class="fa-solid fa-shield-halved fa-5x text-danger mb-4 d-block" style="opacity: 0.9;"></i>
+                <h3 class="text-primary mt-3" style="font-size: 1.8rem;">Regional Admin</h3>
+                <p class="text-muted mt-3" style="font-size: 1.05rem; line-height: 1.6;">Secure login for RTC, Traffic Police, and Transport Departments to analyze big-data, mark case resolutions, and detect high-risk assets.</p>
+            </div>
+            <span class="btn-secondary w-100 mt-4 d-inline-block" style="background-color: var(--danger); color: white; border-color: var(--danger); padding: 16px; font-size: 1.1rem; border-radius: 8px; font-weight: 600;">Authority Login <i class="fa-solid fa-arrow-right ml-2"></i></span>
+        </a>
+        
+    </div>
+</div>
+
+<style>
+    .portal-card:hover { transform: translateY(-8px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+</style>
+{% endblock %}

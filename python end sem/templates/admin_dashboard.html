@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header mb-4 fade-in">
+    <div class="d-flex space-between align-center border-bottom pb-3">
+        <h2><i class="fa-solid fa-shield-halved text-danger" style="font-size: 1.8rem; margin-right: 10px;"></i> Advanced Departmental Authority</h2>
+        <div class="stats d-flex" style="gap: 15px;">
+            <div class="p-2 border" style="background-color: #F8FAFC; border-radius: 4px;">
+                <span class="text-muted d-block text-center" style="font-size: 0.75rem; text-transform: uppercase;">System Avg Rating</span>
+                <strong class="d-block text-center" style="font-size: 1.2rem; color: var(--warning);"><i class="fa-solid fa-star"></i> {{ avg_rating }} / 5</strong>
+            </div>
+            <div class="p-2 border" style="background-color: #FEF2F2; border-radius: 4px;">
+                <span class="text-muted d-block text-center" style="font-size: 0.75rem; text-transform: uppercase;">Total Active Reports</span>
+                <strong class="text-danger d-block text-center" style="font-size: 1.2rem;">{{ total_complaints }}</strong>
+            </div>
+            <div class="p-2 border" style="background-color: #FFF2F2; border-color: var(--danger); border-radius: 4px;">
+                <span class="text-muted d-block text-center" style="font-size: 0.75rem; text-transform: uppercase;">High-Risk Vehicles</span>
+                <strong class="text-danger d-block text-center" style="font-size: 1.2rem;">{{ problem_vehicles|length }}</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="filters-section card fade-in shadow-sm mb-4" style="background: #F8FAFC;">
+    <h4 class="mb-3 text-muted" style="font-size: 0.9rem; text-transform: uppercase;"><i class="fa-solid fa-filter"></i> Database Filters</h4>
+    <form action="{{ url_for('admin_dashboard') }}" method="GET" class="d-flex align-center" style="gap: 15px;">
+        <div style="flex: 1;">
+            <input type="text" name="reg" placeholder="Vehicle Reg. Code" class="form-control" value="{{ request.args.get('reg', '') }}">
+        </div>
+        <div style="flex: 1;">
+            <input type="text" name="loc" placeholder="Incident Location" class="form-control" value="{{ request.args.get('loc', '') }}">
+        </div>
+        <div style="flex: 1;">
+            <select name="rating" class="form-control">
+                <option value="">Any Severity Rating</option>
+                <option value="1" {% if request.args.get('rating') == '1' %}selected{% endif %}>1 Star (Critical)</option>
+                <option value="2" {% if request.args.get('rating') == '2' %}selected{% endif %}>2 Stars (Poor)</option>
+                <option value="3" {% if request.args.get('rating') == '3' %}selected{% endif %}>3 Stars (Fair)</option>
+            </select>
+        </div>
+        <button type="submit" class="btn-primary" style="padding: 12px 25px;"><i class="fa-solid fa-magnifying-glass"></i> Filter Logs</button>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn-secondary" style="padding: 12px 20px;"><i class="fa-solid fa-xmark"></i> Clear</a>
+    </form>
+</div>
+
+<!-- All Feedbacks -->
+<div class="admin-section card fade-in shadow-sm">
+    <h3 class="mb-4">System-Wide Quality Assurance Ledger</h3>
+    
+    <div class="table-responsive">
+        <table class="table w-100" style="min-width: 900px;">
+            <thead>
+                <tr>
+                    <th style="width: 10%;">Date</th>
+                    <th style="width: 15%;">Asset / Vehicle ID</th>
+                    <th style="width: 8%;">Severity</th>
+                    <th style="width: 25%;">Formal Statement Summary</th>
+                    <th style="width: 12%;">Case Status</th>
+                    <th style="width: 30%;">Authority Direct Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fb in feedbacks %}
+                <tr {% if is_high_risk(fb.vehicle) %}style="background-color: #FEF2F2;"{% endif %}>
+                    <td>{{ fb.date.strftime('%d-%b-%y') }}</td>
+                    <td>
+                        <strong class="text-primary d-block">{{ fb.vehicle.registration_number }}</strong>
+                        {% if is_high_risk(fb.vehicle) %}
+                        <span class="badge mt-1 mb-1" style="background-color: var(--danger); color: white; border-radius: 2px; font-size: 0.65rem; display: inline-block;">
+                            ⚠️ HIGH RISK
+                        </span>
+                        {% endif %}
+                        {% if fb.vehicle.owner and fb.vehicle.owner.contact %}
+                        <small class="text-muted d-block mt-1" style="font-size: 0.75rem;"><i class="fa-solid fa-phone text-accent"></i> {{ fb.vehicle.owner.contact }}</small>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="text-warning">
+                            <strong>{{ fb.rating }}</strong> <i class="fa-solid fa-star" style="font-size: 0.8rem;"></i>
+                        </span>
+                    </td>
+                    <td>
+                        <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; font-style: italic; color: var(--text-muted);" title="{{ fb.issue_description }}">
+                            "{{ fb.issue_description }}"
+                        </div>
+                        <small class="text-primary" style="font-size: 0.8rem;"><i class="fa-solid fa-location-dot"></i> {{ fb.location }}</small>
+                    </td>
+                    <td>
+                        <span class="status-badge {{ fb.status|lower|replace(' ', '-') }}">{{ fb.status }}</span>
+                    </td>
+                    <td>
+                        <form action="{{ url_for('admin_action', feedback_id=fb.id) }}" method="POST" class="d-flex" style="gap: 5px;">
+                            <button type="submit" name="action" value="resolve" class="btn-sm btn-success" title="Mark Resolved" {% if fb.status == 'Resolved' %}disabled{% endif %}><i class="fa-solid fa-check"></i> Resolve</button>
+                            <button type="submit" name="action" value="investigate" class="btn-sm btn-outline-dark" title="Open Investigation" {% if fb.status == 'Under Investigation' %}disabled{% endif %}><i class="fa-solid fa-magnifying-glass"></i> Investigate</button>
+                            <button type="submit" name="action" value="delete" class="btn-sm btn-secondary" style="color: var(--danger); border-color: var(--danger);" title="Delete Fake Report" onclick="return confirm('Proceed to delete formal record?');"><i class="fa-solid fa-trash"></i> Drop</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center p-4">
+                        <div class="alert alert-info mb-0 text-center d-flex justify-content-center" style="margin: 0 auto; max-width: 400px; text-align: center;">
+                            <i class="fa-solid fa-file-shield fa-2x mb-2 text-primary"></i>
+                            <p class="mt-2">No reports match the current system parameters.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

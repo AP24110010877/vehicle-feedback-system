@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="search-container card fade-in border-0 shadow-sm" style="border-top: 6px solid var(--success) !important; background: linear-gradient(to bottom, #F0FDF4, white);">
+    <div class="text-center mb-4 border-bottom pb-4 pt-3">
+        <h2 style="color: var(--primary); font-size: 2.2rem; font-weight: 800;"><i class="fa-solid fa-earth-americas text-success me-2"></i> Global Public Ledger</h2>
+        <p class="text-muted mt-2" style="font-size: 1.1rem;">Live monitoring of civilian feedback across all registered transport vehicles.</p>
+    </div>
+
+    <div class="search-box mx-auto" style="max-width: 700px; padding-bottom: 20px;">
+        <form action="{{ url_for('search') }}" method="GET" class="search-form shadow-md">
+            <div class="input-group" style="background: white;">
+                <i class="fa-solid fa-magnifying-glass search-icon text-muted"></i>
+                <input type="text" name="q" placeholder="Enter vehicle registration number to filter (e.g., MH14DX1234)" value="{{ request.args.get('q', '') }}" autofocus style="font-size: 1.1rem; padding: 20px 20px 20px 55px;">
+            </div>
+            <button type="submit" class="btn-success" style="border-radius: 0; padding: 0 40px; font-size: 1.1rem; font-weight: 600;">Search Database</button>
+        </form>
+    </div>
+</div>
+
+{% if request.args.get('q') %}
+    {% if vehicle %}
+    <div class="vehicle-details card fade-in mt-4 border shadow-md">
+        <div class="vehicle-header d-flex space-between align-center border-bottom pb-3 mb-4">
+            <div>
+                <h2>
+                    <i class="fa-solid fa-id-card text-success me-2"></i> Asset: {{ vehicle.registration_number }}
+                    {% if high_risk %}
+                        <span class="badge text-uppercase ms-3 shadow-sm" style="background-color: var(--danger); color: white; display: inline-flex; align-items: center; gap: 5px; font-size: 0.9rem; padding: 6px 12px;">
+                            <i class="fa-solid fa-triangle-exclamation"></i> HIGH RISK VEHICLE
+                        </span>
+                    {% endif %}
+                </h2>
+                {% if vehicle.owner and vehicle.owner.contact %}
+                    <p class="mt-2 text-muted"><i class="fa-solid fa-phone text-accent"></i> <strong>Corporate/Owner Contact:</strong> {{ vehicle.owner.contact }}</p>
+                {% endif %}
+            </div>
+            <div class="badges">
+                <span class="badge {{ vehicle.category.lower() }}" style="font-size: 0.9rem;">{{ vehicle.category }}</span>
+                <span class="badge type-badge" style="font-size: 0.9rem;">{{ vehicle.type }}</span>
+            </div>
+        </div>
+        
+        <div class="feedback-list">
+            <h3 class="border-bottom pb-3 mb-4 d-flex align-center"><i class="fa-regular fa-folder-open text-muted me-2"></i> Specific Incident Logs ({{ vehicle.feedbacks|length }})</h3>
+            
+            {% if vehicle.feedbacks %}
+                <div class="grid-feedback">
+                {% for fb in vehicle.feedbacks|sort(attribute='date', reverse=True) %}
+                <div class="feedback-card shadow-sm hover-up" style="border-top: 4px solid {% if fb.rating < 3 %}var(--danger){% elif fb.rating == 3 %}var(--warning){% else %}var(--success){% endif %}; background: white;">
+                    <div class="feedback-header border-bottom pb-3 mb-3">
+                        <div class="rating bg-light p-2 rounded text-center mb-2" style="background: #F8FAFC; border: 1px solid #E2E8F0;">
+                            {% for i in range(fb.rating) %}
+                            <i class="fa-solid fa-star" style="color: #F59E0B; font-size: 1.3rem;"></i>
+                            {% endfor %}
+                            {% for i in range(5 - fb.rating) %}
+                            <i class="fa-regular fa-star" style="color: #CBD5E1; font-size: 1.3rem;"></i>
+                            {% endfor %}
+                        </div>
+                        <span class="date d-block text-center text-muted" style="font-weight: 500;"><i class="fa-regular fa-calendar me-1"></i> Recorded: {{ fb.date.strftime('%d %b %Y') }}</span>
+                    </div>
+                    
+                    <div class="location" style="font-weight: 600;"><i class="fa-solid fa-location-crosshairs text-success me-1"></i> {{ fb.location }}</div>
+                    
+                    <div class="issue mt-3 p-3 shadow-sm" style="background: #F8FAFC; border-left: 3px solid var(--accent); border-radius: 4px; font-style: italic;">
+                        "{{ fb.issue_description }}"
+                    </div>
+                    
+                    <div class="status mt-4 pt-3 border-top d-flex space-between align-center">
+                        <div><strong class="text-muted text-uppercase" style="font-size: 0.75rem;">Resolution Phase:</strong> <br><span class="status-badge {{ fb.status|lower|replace(' ', '-') }} mt-1 d-inline-block">{{ fb.status }}</span></div>
+                    </div>
+                    
+                    {% if fb.responses %}
+                    <div class="responses mt-3 pt-3 border-top">
+                        {% for res in fb.responses %}
+                        <div class="response-item" style="border-left-color: var(--success); background-color: #F0FDF4; padding: 12px; border-radius: 4px;">
+                            <strong style="color: #065F46; font-size: 0.85rem; text-transform: uppercase;"><i class="fa-solid fa-shield-check me-1"></i> Official Corporate Response:</strong> 
+                            <p class="mt-2 mb-0" style="font-weight: 500; font-size: 0.95rem;">{{ res.message }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <div class="no-data text-center p-5 shadow-sm" style="background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 8px;">
+                    <i class="fa-solid fa-shield-halved text-success fa-4x mb-3"></i>
+                    <p class="text-success" style="font-size: 1.3rem; font-weight: 700;">Clear Record</p>
+                    <p class="text-muted">No infractions or feedback registered for this transport.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+{% else %}
+    <!-- Global Feed (When no query is present) -->
+    <div class="global-feed mt-5">
+        <h3 class="mb-4 text-primary border-bottom pb-2"><i class="fa-solid fa-satellite-dish me-2"></i> Latest Global Incidents</h3>
+        <div class="grid-feedback">
+            {% for fb in all_feedbacks %}
+            <div class="feedback-card shadow-sm" style="background: white; border-top: 4px solid {% if fb.rating < 3 %}var(--danger){% elif fb.rating == 3 %}var(--warning){% else %}var(--success){% endif %};">
+                <div class="d-flex space-between mb-3 border-bottom pb-2">
+                    <strong class="text-primary" style="font-size: 1.1rem;">{{ fb.vehicle.registration_number }}</strong>
+                    {% if is_high_risk(fb.vehicle) %}
+                        <span class="badge" style="background: var(--danger); font-size: 0.65rem;">⚠️ HIGH RISK</span>
+                    {% endif %}
+                </div>
+                
+                <div class="rating mb-2">
+                    {% for i in range(fb.rating) %}
+                    <i class="fa-solid fa-star" style="color: #F59E0B;"></i>
+                    {% endfor %}
+                    {% for i in range(5 - fb.rating) %}
+                    <i class="fa-regular fa-star" style="color: #CBD5E1;"></i>
+                    {% endfor %}
+                </div>
+                
+                <div class="location text-muted" style="font-size: 0.85rem;"><i class="fa-solid fa-location-dot me-1"></i> {{ fb.location }} | {{ fb.date.strftime('%d %b') }}</div>
+                
+                <div class="issue mt-2 mb-3" style="font-size: 0.9rem; color: var(--text-main); font-style: italic;">
+                    "{{ fb.issue_description|truncate(80) }}"
+                </div>
+                
+                <div class="d-flex space-between align-center pt-2 border-top">
+                    <span class="status-badge {{ fb.status|lower|replace(' ', '-') }}" style="font-size: 0.7rem;">{{ fb.status }}</span>
+                    <a href="{{ url_for('search', q=fb.vehicle.registration_number) }}" class="btn-outline-dark btn-sm" style="font-size: 0.75rem;">View Full Dossier</a>
+                </div>
+            </div>
+            {% else %}
+                <p class="text-muted text-center w-100 mt-4">No global feedback available currently.</p>
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}
+
+<style>
+    .hover-up { transition: transform 0.2s; }
+    .hover-up:hover { transform: translateY(-3px); box-shadow: var(--shadow-md) !important; }
+</style>
+{% endblock %}

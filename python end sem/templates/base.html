@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Public Transit Accountability Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container nav-content">
+            <a href="{{ url_for('index') }}" class="logo">
+                <i class="fa-solid fa-building-columns"></i> 
+                <span>Vehicle Feedback System</span>
+            </a>
+            <div class="nav-links">
+                <a href="{{ url_for('search') }}" class="btn-outline-dark" style="color: white; border-color: transparent; margin-right: 15px;"><i class="fa-solid fa-earth-americas text-success"></i> Public Ledger</a>
+                {% if current_user.is_authenticated %}
+                    <span class="user-greeting">Official ID: {{ (current_user.username or current_user.email.split('@')[0])|upper }}</span>
+                    {% if current_user.role == 'admin' %}
+                        <a href="{{ url_for('admin_dashboard') }}" class="btn-outline-dark" style="color: white; border-color: rgba(255,255,255,0.4);">Control Panel</a>
+                    {% else %}
+                        <a href="{{ url_for('owner_dashboard') }}" class="btn-outline-dark" style="color: white; border-color: rgba(255,255,255,0.4);">Fleet Dashboard</a>
+                    {% endif %}
+                    <a href="{{ url_for('logout') }}" class="nav-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="container main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {% if category == 'error' %}
+                                <i class="fa-solid fa-circle-exclamation text-danger"></i>
+                            {% elif category == 'success' %}
+                                <i class="fa-solid fa-circle-check text-success"></i>
+                            {% else %}
+                                <i class="fa-solid fa-circle-info"></i>
+                            {% endif %}
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer>
+        <div class="container">
+            <p><strong>Department of Transport Quality Assurance</strong></p>
+            <p style="margin-top: 5px; color: #64748B;">&copy; 2026. All Public Reports are Logged and Monitored Effectively.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
